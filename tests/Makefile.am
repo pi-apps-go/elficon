@@ -1,0 +1,9 @@
+TESTS = cli.sh desktop.sh gui-smoke.sh
+AM_TESTS_ENVIRONMENT = \
+	ELFRES='$(abs_top_builddir)/src/elfres$(EXEEXT)'; export ELFRES; \
+	GUI_ENABLED='@enable_gui@'; export GUI_ENABLED; \
+	TESTS_SRCDIR='$(abs_srcdir)'; export TESTS_SRCDIR; \
+	ONECANVAS_SVG='$(abs_top_srcdir)/src/one-canvas.svg'; export ONECANVAS_SVG; \
+	DESKTOP_FILE='$(abs_top_srcdir)/src/elfres.desktop'; export DESKTOP_FILE; \
+	DESKTOP_FILE_VALIDATE='$(DESKTOP_FILE_VALIDATE)'; export DESKTOP_FILE_VALIDATE;
+EXTRA_DIST = cli.sh desktop.sh gui-smoke.sh figma-no-ids.svg figma-with-ids.svg

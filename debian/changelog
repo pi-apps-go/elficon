@@ -1,19 +1,20 @@
-elfres (0.6.0-1) stable; urgency=medium
+elfres (0.7.0) unstable; urgency=medium
 
-  * Updated to version 0.6.0
-  * Migrated from GTK 2/libglade to GTK 3/GtkBuilder
-  * Added desktop integration with proper .desktop file
-  * Added application icon following freedesktop.org standards
-  * Fixed dialog handling for modern GTK 3 compatibility
-  * Added proper icon installation to hicolor theme
-  * Enhanced application launcher with MIME type associations
-  * Improved build system for current autotools
+  * Builds against libelfres (the renamed libr), no longer hard-codes any
+    architecture and works when cross compiling.
+  * The command line tool reports failures through its exit status and does
+    not write anything to the file when an operation fails.
+  * New GTK 3 user interface and graphical interface: it finds its embedded
+    interface when started from a launcher, opens files that are read-only,
+    asks to save pending changes and uses native file dialogs.
+  * Completely revised German translation.
+  * New: elficon -k checks an icon canvas (and tells what to do when an
+    editor such as Figma left out the names of the layers), the build
+    stops if the canvas is not usable.
+  * Added manual pages, tests and a desktop entry that can open files.
+  * The build embeds the resources into the binary without installing
+    anything or modifying the source directory, it is skipped when cross
+    compiling (the installed data files are used).
+  * Modernised the Debian packaging.
 
- -- matu6968 <wierzejskimateusz8@gmail.com> Mon, 10 Jun 2025 20:00:00 +0000
-
-elfres (0.4.2) karmic; urgency=low
-
-  * elfres Debian maintainer and upstream author are identical.
-    Therefore see also normal changelog file for Debian changes.
-
- -- Erich E. Hoover <ehoover@mines.edu>  Thu, 10 Sep 2009 13:47:00 -0600 
+ -- matu6968 <wierzejskimateusz8@gmail.com>  Wed, 02 Dec 2026 12:00:00 +0000

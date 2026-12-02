@@ -1,222 +1,334 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR Free Software Foundation, Inc.
-# This file is distributed under the same license as the PACKAGE package.
+# Copyright (C) YEAR Erich E. Hoover
+# This file is distributed under the same license as the elfres package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: elfres 0.4.1\n"
+"Project-Id-Version: elfres 0.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2009-11-20 16:09-0700\n"
+"POT-Creation-Date: 2026-12-02 21:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/elfres.c:78
+#: src/elfres.c:81
 msgid "add an icon to the ELF file"
 msgstr ""
 
-#: src/elfres.c:79
+#: src/elfres.c:82
 msgid "clear the file's ELF icon"
 msgstr ""
 
-#: src/elfres.c:80
+#: src/elfres.c:83
 msgid "find an ELF icon in the file by closest size"
 msgstr ""
 
-#: src/elfres.c:81
-msgid "get the icon GUID for the file"
+#: src/elfres.c:84
+msgid "get the icon UUID for the file"
 msgstr ""
 
-#: src/elfres.c:82
+#: src/elfres.c:85
+msgid ""
+"check an SVG file that holds the icons of all sizes (a \"one canvas\" file)"
+msgstr ""
+
+#: src/elfres.c:86
 msgid "retrieve an icon from the ELF file"
 msgstr ""
 
-#: src/elfres.c:83
-msgid "set the icon GUID for the ELF file"
+#: src/elfres.c:87
+msgid "set the icon UUID for the ELF file"
 msgstr ""
 
-#: src/elfres.c:84 src/elfres.c:119
+#: src/elfres.c:88 src/elfres.c:113
 msgid "display the current application revision"
 msgstr ""
 
-#: src/elfres.c:112
+#: src/elfres.c:106
 msgid "add a resource to the ELF file"
 msgstr ""
 
-#: src/elfres.c:113
+#: src/elfres.c:107
 msgid "clear an ELF file resource"
 msgstr ""
 
-#: src/elfres.c:115
+#: src/elfres.c:109
 msgid "open the elfres graphic interface"
 msgstr ""
 
-#: src/elfres.c:117
+#: src/elfres.c:111
 msgid "list libr-compatible resources"
 msgstr ""
 
-#: src/elfres.c:118
+#: src/elfres.c:112
 msgid "retrieve a resource from the ELF file"
 msgstr ""
 
-#: src/elfres.c:154
+#: src/elfres.c:206
 #, c-format
 msgid "%s: Version %s\n"
 msgstr ""
 
-#: src/elfres.c:250
+#: src/elfres.c:321
 #, c-format
 msgid "usage: %s [options] elf-file-name section-name resource-file-name\n"
 msgstr ""
 
-#: src/elfres.c:258
+#: src/elfres.c:325
 #, c-format
 msgid "usage: %s [-a|-r] elf-file-name icon-name svg-file-name\n"
 msgstr ""
 
-#: src/elfres.c:259
+#: src/elfres.c:326
 #, c-format
 msgid "usage: %s [-c|-g] elf-file-name\n"
 msgstr ""
 
-#: src/elfres.c:260
+#: src/elfres.c:327
 #, c-format
-msgid "usage: %s [-s] elf-file-name guid\n"
+msgid "usage: %s [-k] svg-file-name\n"
 msgstr ""
 
-#: src/elfres.c:281
+#: src/elfres.c:328
+#, c-format
+msgid "usage: %s [-s] elf-file-name uuid\n"
+msgstr ""
+
+#: src/elfres.c:346 src/elfres.c:419 src/elfres.c:496
 #, c-format
 msgid "open \"%s\" failed: %m"
 msgstr ""
 
-#: src/elfres.c:287
+#: src/elfres.c:352 src/elfres.c:501
 #, c-format
 msgid "failed to obtain file size: %m"
 msgstr ""
 
-#: src/elfres.c:294
+#: src/elfres.c:359 src/elfres.c:408 src/elfres.c:509
 #, c-format
 msgid "failed to create buffer: %m"
 msgstr ""
 
-#: src/elfres.c:300
+#: src/elfres.c:367 src/elfres.c:515
 #, c-format
 msgid "failed to read input file: %m"
 msgstr ""
 
-#: src/elfres.c:305
+#: src/elfres.c:369
 msgid "failed to read entire file."
 msgstr ""
 
-#: src/elfres.c:311
+#: src/elfres.c:375
 #, c-format
 msgid "failed to write ELF resource: %s"
 msgstr ""
 
-#: src/elfres.c:337
+#: src/elfres.c:401
 #, c-format
 msgid "failed to obtain ELF resource size: %s"
 msgstr ""
 
-#: src/elfres.c:344
+#: src/elfres.c:413
 #, c-format
 msgid "failed to obtain ELF resource: %s"
 msgstr ""
 
-#: src/elfres.c:350
-#, c-format
-msgid "open \"%s\" failed"
-msgstr ""
-
-#: src/elfres.c:355
+#: src/elfres.c:424 src/elfres.c:433
 #, c-format
 msgid "failed to write output file: %m"
 msgstr ""
 
-#: src/elfres.c:372 src/elfres-gui.c:140
+#: src/elfres.c:447 src/elfres-gui.c:448
 #, c-format
 msgid "failed to remove resource: %s"
 msgstr ""
 
-#: src/elfres.c:384
+#: src/elfres.c:463
 #, c-format
 msgid "The file contains no libr-compatible resources.\n"
 msgstr ""
 
-#: src/elfres.c:387
+#: src/elfres.c:466
 #, c-format
-msgid "%d resource(s):\n"
+msgid "%u resource(s):\n"
 msgstr ""
 
-#: src/elfres.c:394
+#: src/elfres.c:473 src/elfres-gui.c:181
 #, c-format
-msgid "error!\n"
+msgid "failed to list resource %u: %s"
 msgstr ""
 
-#: src/elfres.c:397
+#: src/elfres.c:477
 #, c-format
-msgid "resource %d: %s\n"
+msgid "resource %u: %s\n"
 msgstr ""
 
-#: src/elfres.c:429
+#: src/elfres.c:566
 #, c-format
 msgid "failed to open file \"%s\": %s"
 msgstr ""
 
-#: src/elfres.c:445
+#: src/elfres.c:583
+#, c-format
+msgid "invalid icon size \"%s\""
+msgstr ""
+
+#: src/elfres.c:590
 #, c-format
 msgid "failed to obtain ELF icon: %s"
 msgstr ""
 
-#: src/elfres.c:451 src/elfres.c:524
+#: src/elfres.c:596 src/elfres.c:667
 #, c-format
 msgid "failed to save the icon to a file: %s"
 msgstr ""
 
-#: src/elfres.c:462
+#: src/elfres.c:607
 #, c-format
-msgid "Failed to get GUID: %s\n"
+msgid "Failed to get UUID: %s"
 msgstr ""
 
-#: src/elfres.c:470
+#: src/elfres.c:616
 #, c-format
-msgid "Failed to set GUID: %s\n"
+msgid "Failed to set UUID: %s"
 msgstr ""
 
-#: src/elfres.c:492
+#: src/elfres.c:639
 #, c-format
 msgid "failed to open icon file \"%s\": %s"
 msgstr ""
 
-#: src/elfres.c:498
+#: src/elfres.c:645
 #, c-format
 msgid "failed to add icon to ELF file: %s"
 msgstr ""
 
-#: src/elfres.c:518
+#: src/elfres.c:661
 #, c-format
 msgid "failed to get icon named \"%s\": %s"
 msgstr ""
 
-#: src/elfres.c:538
+#: src/elfres.c:677
 msgid "Unhandled operation code."
 msgstr ""
 
-#: src/elfres-gui.c:110 src/elfres-gui.c:133 src/elfres-gui.c:189
+#: src/elfres.c:690 src/elfres-gui.c:257
+#, c-format
+msgid "failed to write the changes: %s"
+msgstr ""
+
+#: src/elfres-gui.c:134 src/elfres-gui.c:442
 msgid "No resource selected."
 msgstr ""
 
-#: src/elfres-gui.c:159
-#, c-format
-msgid "failed to re-open the executable (%s) for resources: %s"
+#: src/elfres-gui.c:199 src/elfres.ui:43
+msgid "No File Open"
 msgstr ""
 
-#: src/elfres-gui.c:216
+#: src/elfres-gui.c:203
+msgid " (read-only)"
+msgstr ""
+
+#: src/elfres-gui.c:227
 #, c-format
 msgid "failed to open the executable (%s) for resources: %s"
+msgstr ""
+
+#: src/elfres-gui.c:287
+msgid "Save the changes to the ELF file?"
+msgstr ""
+
+#: src/elfres-gui.c:288
+msgid "The changes are lost if they are not saved."
+msgstr ""
+
+#: src/elfres-gui.c:289
+msgid "_Discard Changes"
+msgstr ""
+
+#: src/elfres-gui.c:290 src/elfres-gui.c:307
+msgid "_Cancel"
+msgstr ""
+
+#: src/elfres-gui.c:290 src/elfres-gui.c:419 src/elfres.ui:114
+msgid "_Save"
+msgstr ""
+
+#: src/elfres-gui.c:394
+msgid "Open ELF File"
+msgstr ""
+
+#: src/elfres-gui.c:394 src/elfres.ui:55
+msgid "_Open"
+msgstr ""
+
+#: src/elfres-gui.c:404
+msgid "Add Resource"
+msgstr ""
+
+#: src/elfres-gui.c:404 src/elfres.ui:103
+msgid "_Add"
+msgstr ""
+
+#: src/elfres-gui.c:419
+msgid "Save Resource"
+msgstr ""
+
+#: src/elfres-gui.c:564
+#, c-format
+msgid "failed to load the user interface (embedded in the binary, or \"%s\")"
+msgstr ""
+
+#: src/elfres-gui.c:619
+msgid "failed to open the display, the graphical interface cannot be used"
+msgstr ""
+
+#: src/elfres-gui.c:637
+msgid "failed to get the widgets from the user interface"
+msgstr ""
+
+#: src/elfres-gui.c:644
+msgid "Resource"
+msgstr ""
+
+#: src/elfres.ui:6
+msgid "ELF Resource Editor"
+msgstr ""
+
+#: src/elfres.ui:61
+msgid "Choose an ELF file to edit"
+msgstr ""
+
+#: src/elfres.ui:108
+msgid "Add a file as a resource"
+msgstr ""
+
+#: src/elfres.ui:119
+msgid "Save the selected resource to a file"
+msgstr ""
+
+#: src/elfres.ui:125
+msgid "_Remove"
+msgstr ""
+
+#: src/elfres.ui:130
+msgid "Remove the selected resource"
+msgstr ""
+
+#: src/elfres.ui:155
+msgid "_Apply"
+msgstr ""
+
+#: src/elfres.ui:160
+msgid "Write the changes to the ELF file"
+msgstr ""
+
+#: src/elfres.ui:166
+msgid "_Quit"
 msgstr ""

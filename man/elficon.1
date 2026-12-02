@@ -1,0 +1,83 @@
+.TH ELFICON 1 "December 2026" "elfres 0.7.0" "User Commands"
+.SH NAME
+elficon \- manage the icons of ELF binaries
+.SH SYNOPSIS
+.B elficon
+.RB [ \-a | \-r ]
+.I elf-file icon-name svg-file
+.br
+.B elficon
+.B \-f
+.I elf-file size output-file
+.br
+.B elficon
+.RB [ \-c | \-g ]
+.I elf-file
+.br
+.B elficon
+.B \-k
+.I svg-file
+.br
+.B elficon
+.B \-s
+.I elf-file uuid
+.br
+.B elficon
+.B \-v
+.SH DESCRIPTION
+.B elficon
+is
+.BR elfres (1)
+working on the icons of ELF binaries (it is the same program: it works on
+icons when it is called by the name
+.BR elficon ).
+Icons are resources that are listed in the ".icon" resource of the file,
+together with a UUID that identifies the application.
+.SH OPTIONS
+.TP
+.BR \-a ", " \-\-add\-icon
+Add the SVG file as the icon
+.IR icon-name .
+.TP
+.BR \-c ", " \-\-clear\-icons
+Remove the icon list of the file.
+.TP
+.BR \-f ", " \-\-find\-icon
+Find the icon that matches
+.I size
+(in pixels) best and save it to
+.IR output-file .
+The exit status is not 0 if the file has no icon.
+.TP
+.BR \-g ", " \-\-get\-uuid
+Print the icon UUID of the file.
+.TP
+.BR \-k ", " \-\-check\-canvas
+Check an SVG file that holds the icons of all sizes (a "one canvas" file, see the file
+.IR one-canvas.md
+of libelfres): the areas of the icons that are found are listed.  If there are none, the reason is
+explained, for example that the editor did not write the names of the layers (Figma only writes them
+when "Include \(dqid\(dq attribute" is turned on in the SVG export settings).
+The exit status is 0 if there is at least one area and 65 if there is none.
+.TP
+.BR \-r ", " \-\-retrieve\-icon
+Save the icon
+.I icon-name
+to a file.
+.TP
+.BR \-s ", " \-\-set\-uuid
+Set the icon UUID (required before icons can be added).
+.TP
+.BR \-v ", " \-\-version
+Display the version.
+.SH EXIT STATUS
+See
+.BR elfres (1).
+.PP
+With
+.B \-k
+the status is 65 if the file has no icon areas.
+.SH SEE ALSO
+.BR elfres (1)
+.br
+https://wiki.ubuntu.com/ELFIconSpec

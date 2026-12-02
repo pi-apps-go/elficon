@@ -1,0 +1,24 @@
+<svg width="200" height="150" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M111 26H15V122H111V26Z" fill="black" fill-opacity="0.501961"/>
+<path d="M183 6H135V54H183V6Z" fill="black" fill-opacity="0.501961"/>
+<path d="M167 61H135V93H167V61Z" fill="black" fill-opacity="0.501961"/>
+<path d="M159 101H135V125H159V101Z" fill="black" fill-opacity="0.501961"/>
+<path d="M151 131H135V147H151V131Z" fill="black" fill-opacity="0.501961"/>
+<path d="M10.3018 3.63636V8H9.37926V3.63636H10.3018ZM11.9515 6.10795V8H11.0439V4.72727H11.9089Z" fill="black"/>
+<g opacity="0.9">
+<mask id="mask0_140_2" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="137" y="132" width="13" height="13">
+<path d="M149 132H137V145H149V132Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_140_2)">
+<path d="M138 133H148V144H138V133Z" fill="#F0E68C"/>
+</g>
+</g>
+<g opacity="0.9" clip-path="url(#clip0_140_2)">
+<path d="M138 104H156V122H138V104Z" fill="#00B500"/>
+</g>
+<defs>
+<clipPath id="clip0_140_2">
+<rect width="19.91" height="19.91" fill="white" transform="translate(137 103)"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,96 @@
+.TH ELFRES 1 "December 2026" "elfres 0.7.0" "User Commands"
+.SH NAME
+elfres \- manage resources in ELF binaries
+.SH SYNOPSIS
+.B elfres
+.RB [ \-a | \-r ]
+.I elf-file resource-name resource-file
+.br
+.B elfres
+.RB [ \-c ]
+.I elf-file resource-name
+.br
+.B elfres
+.B \-l
+.I elf-file
+.br
+.B elfres
+.B \-i
+.RI [ elf-file ]
+.br
+.B elfres
+.B \-v
+.SH DESCRIPTION
+.B elfres
+adds, retrieves, lists and removes resources (icons, translations, user
+interface files, any data) in ELF executables and shared libraries, using the
+ELFIconSpec resource format of the libelfres library.  Resources can be read
+again by programs that use libelfres, for example to load their own user
+interface from their own binary.
+.PP
+The binary is modified by appending data to it, so executables of any
+architecture, including stripped programs, keep working.  The file is
+replaced atomically.  Nothing is written if an operation fails.
+.PP
+When it is started without arguments from a desktop launcher (not from a
+terminal) the graphical interface is opened.
+.SH OPTIONS
+.TP
+.BR \-a ", " \-\-add
+Add the file
+.I resource-file
+to
+.I elf-file
+as the resource
+.IR resource-name .
+An existing resource is replaced.
+.TP
+.BR \-c ", " \-\-clear
+Remove the resource
+.I resource-name
+from
+.IR elf-file .
+.TP
+.BR \-i ", " \-\-interface
+Open the graphical interface, optionally with
+.I elf-file
+opened.
+.TP
+.BR \-l ", " \-\-list
+List the resources of
+.IR elf-file .
+.TP
+.BR \-r ", " \-\-retrieve
+Save the resource
+.I resource-name
+of
+.I elf-file
+to the file
+.IR resource-file .
+.TP
+.BR \-v ", " \-\-version
+Display the version.
+.SH EXIT STATUS
+.TP
+.B 0
+The operation was successful.
+.TP
+.B 64
+The command line is not valid.
+.TP
+.B 70
+The operation failed (the file is not an ELF file, a resource does not exist, ...).
+.TP
+.B 74
+The changes could not be written to the file.
+.SH FILES
+.TP
+.I /usr/share/elfres/elfres.ui
+User interface of the graphical interface, used when it is not embedded in the binary.
+.SH SEE ALSO
+.BR elficon (1),
+.BR libr_open (3)
+.br
+https://wiki.ubuntu.com/ELFIconSpec
+.SH AUTHORS
+Erich E. Hoover.

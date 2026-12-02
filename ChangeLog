@@ -1,3 +1,17 @@
+0.7.0:
+	* elficon -k checks an SVG file with the icons of all sizes (and explains what is missing, for
+	  example the names of the layers that Figma does not write by default); the build checks the canvas.
+	* Test of the icon cut out of the embedded "one canvas" (also in a locale with a decimal comma).
+	* Requires libelfres (the renamed libr); builds without any architecture
+	  specific settings and can be cross compiled.
+	* The command line tool returns a failure status when an operation fails
+	  and leaves the file alone in that case.
+	* Rewrote the graphical interface for GTK 3 (native file dialogs, unsaved
+	  changes handling, read-only files); it finds its resources when started
+	  from a desktop launcher.
+	* New German translation, manual pages, tests.
+	* The resources are embedded into the built binary by a script, which is
+	  skipped when cross compiling.
 0.6.0-1:
 	* Migrated from GTK 2/libglade to GTK 3/GtkBuilder
 	* Added desktop integration with proper .desktop file

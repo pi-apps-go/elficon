@@ -1,65 +1,65 @@
-top_srcdir = @top_srcdir@
-instdir = @bindir@
+bin_PROGRAMS = elfres
 
-INCLUDES = \
-	-DGUI_ENABLED=@GUI_ENABLED@ \
-	@GTK_CFLAGS@ \
-	@LIBR_CFLAGS@
+elfres_SOURCES = \
+	elfres.c \
+	elfres.h
 
-bin_PROGRAMS = \
-	elfres \
-	elficon
+if GUI_ENABLED
+elfres_SOURCES += elfres-gui.c
+endif
+
+elfres_CPPFLAGS = \
+	-DLOCALEDIR=\"$(localedir)\" \
+	-DPKGDATADIR=\"$(pkgdatadir)\" \
+	$(LIBELFRES_CFLAGS) \
+	$(GTK_CFLAGS) \
+	$(LIBELFRES_GTK_CFLAGS)
+
+elfres_LDADD = \
+	$(LIBELFRES_GTK_LIBS) \
+	$(GTK_LIBS) \
+	$(LIBELFRES_LIBS) \
+	$(LIBINTL)
+
+# The user interface and images are embedded in the binary (see below), these
+# copies are used by the binary when that was not possible (cross compiling).
+dist_pkgdata_DATA = \
+	elfres.ui \
+	gears.svg
 
 # Desktop and icon installation
 desktopdir = $(datadir)/applications
-desktop_DATA = elfres.desktop
+dist_desktop_DATA = elfres.desktop
 
-# Install SVG icon to hicolor theme
 hicolordir = $(datadir)/icons/hicolor/scalable/apps
-hicolor_DATA = elfres.svg
+dist_hicolor_DATA = elfres.svg
 
-# Create the properly named icon file
-elfres.svg: icon.svg
-	cp $(srcdir)/icon.svg elfres.svg
+EXTRA_DIST = \
+	embed-resources.sh \
+	gears.png \
+	one-canvas.svg
 
-# Clean up generated files
-CLEANFILES = elfres.svg
+# "elficon" is the same program (it works on icons when called with that name)
+install-exec-hook:
+	cd "$(DESTDIR)$(bindir)" && rm -f elficon && $(LN_S) elfres elficon
 
-# Update icon cache after installation
+uninstall-hook:
+	rm -f "$(DESTDIR)$(bindir)/elficon"
+
+# Refresh the caches when installing into the real system (the packaging tools
+# take care of this for packages)
 install-data-hook:
-	-gtk-update-icon-cache -f -t $(DESTDIR)$(datadir)/icons/hicolor 2>/dev/null || true
-
-elfres_SOURCES = \
-	elfres-gui.c \
-	elfres.c
-
-elfres_LDFLAGS = \
-	-Wl,--export-dynamic
-
-elfres_LDADD = \
-	@GTK_LIBS@ \
-	@LIBR_LIBS@
-
-# TODO: Handle symbolic link better (check if exists)
-elficon: elfres
-	@ln -s ./elfres ./elficon 2> /dev/null || true
-
-# Add the icon, UI file, and "gears image" for our binary
-all-local: $(bin_PROGRAMS)
-	@echo Setting icon for 'elfres'...
-	@cp ./elficon ./elficon-tmp
-	@cp ./elfres ./elfres-tmp
-	@./elficon-tmp -s ./elfres 1d5481ac-052c-11dd-9a75-7751c40e021a
-	@./elficon-tmp -a ./elfres "one-canvas.svg" one-canvas.svg
-	@./elfres-tmp -a ./elfres ".ui" elfres.ui
-	@./elfres-tmp -a ./elfres "gears.svg" gears.svg
-	@./elfres-tmp -a ./elfres "gears.png" gears.png
-	@echo Adding translations for 'elfres'...
-	@if [ ! -f ${top_srcdir}/po/de.gmo ]; then \
-		echo "Building translation file..."; \
-		cd ${top_srcdir}/po && rm -f stamp-po && $(MAKE) stamp-po; \
+	@if test -z "$(DESTDIR)"; then \
+		if test -n "$(GTK_UPDATE_ICON_CACHE)"; then $(GTK_UPDATE_ICON_CACHE) -q -t -f "$(datadir)/icons/hicolor" || :; fi; \
+		if test -n "$(UPDATE_DESKTOP_DATABASE)"; then $(UPDATE_DESKTOP_DATABASE) -q "$(datadir)/applications" || :; fi; \
 	fi
-	@./elfres-tmp -a ./elfres "de/LC_MESSAGES/elfres.mo" ${top_srcdir}/po/de.gmo
-	@rm ./elficon-tmp ./elfres-tmp
-	@echo Post-compile complete.
 
+# Add the icon, UI file, and "gears image" and the translations to our binary
+if EMBED_RESOURCES
+all-local: embed-stamp
+
+embed-stamp: elfres$(EXEEXT) embed-resources.sh elfres.ui gears.svg one-canvas.svg $(top_srcdir)/po/LINGUAS
+	$(AM_V_GEN)$(SHELL) $(srcdir)/embed-resources.sh ./elfres$(EXEEXT) $(srcdir) $(top_srcdir)/po && touch $@
+
+CLEANFILES = embed-stamp
+endif

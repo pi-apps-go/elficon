@@ -1,72 +1,78 @@
 #!/bin/sh
+# Embed the icons of the installed applications in their binaries (ELFIconSpec demo).
+#
+#   pathicons.sh            show what would be done (nothing is modified)
+#   pathicons.sh --apply    modify the binaries (a backup "<binary>.bak" is made first)
+#
+# WARNING: This replaces system binaries.  Some programs verify a checksum of
+# themselves (or are checked by your package manager) and stop working when they
+# are modified.  Only use this on a system you can repair.
+set -u
 
-find_app()
-{
-	FILENAME="$1";
-	if [ -e "${FILENAME}" ]; then
-		FOUNDFILE="${FILENAME}";
-	else
-		FOUNDFILE=`which ${FILENAME}`;
-	fi
-	echo "${FOUNDFILE}";
-}
+APPLY=0
+case "${1-}" in
+	--apply) APPLY=1 ;;
+	"") ;;
+	*) echo "usage: $0 [--apply]" >&2; exit 64 ;;
+esac
 
+command -v elficon > /dev/null 2>&1 || { echo "elficon was not found in PATH" >&2; exit 69; }
+
+data_dirs="${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+# print the path of the scalable (SVG) icon with this name (or nothing)
 find_icon()
 {
-	FOLDERLIST=" \
-		/usr/share/icons/gnome/scalable/* \
-		/usr/share/icons/gnome/48x48/apps \
-		/usr/share/icons/Humanity/apps/48 \
-		/usr/share/icons/Human/48x48/apps \
-		/usr/share/icons/oxygen/48x48/apps \
-		/usr/share/icons/hicolor/48x48/apps \
-		/usr/share/icons/gnome/*/apps \
-		/usr/share/icons/Humanity/apps/* \
-		/usr/share/icons/Human/*/apps \
-		/usr/share/icons/oxygen/*/apps \
-		/usr/share/icons/hicolor/*/apps \
-		/usr/share/icons/gnome/*/* \
-		/usr/share/icons/Humanity/*/* \
-		/usr/share/icons/Human/*/* \
-		/usr/share/icons/oxygen/*/* \
-		/usr/share/icons/hicolor/*/* \
-		/usr/share/pixmaps \
-	";
-	FILENAME="$1";
-	if [ -e "${FILENAME}" ]; then
-		FOUNDFILE="${FILENAME}";
-	else
-		FOUNDFILE="";
-		for FOLDER in ${FOLDERLIST}; do
-			FILE=`ls ${FOLDER}/${FILENAME}*` 2> /dev/null;
-			if [ -e "${FILE}" ]; then
-				FOUNDFILE="${FILE}";
-				break;
-			fi
+	case "$1" in
+		/*.svg) [ -f "$1" ] && printf '%s\n' "$1"; return ;;
+		/*) return ;;
+	esac
+	old_ifs=$IFS; IFS=:
+	for dir in $data_dirs; do
+		IFS=$old_ifs
+		for candidate in "$dir"/icons/*/scalable/apps/"$1".svg "$dir"/icons/*/scalable/*/"$1".svg "$dir"/pixmaps/"$1".svg; do
+			if [ -f "$candidate" ]; then printf '%s\n' "$candidate"; return; fi
 		done
-	fi
-	echo "${FOUNDFILE}";
+		IFS=:
+	done
+	IFS=$old_ifs
 }
 
-echo "Warning: This will replace many system binaries, it is unlikely (though always possible) that some of these binaries do a hash check on themselves.  Any application that does this would be rendered unusable.";
-echo -n "Do you wish to continue? [y/N]"
-read CONTINUE
-if [ "${CONTINUE}" != "y" ]; then
-	exit;
-fi
+is_elf()
+{
+	[ -f "$1" ] && [ "$(head -c 4 "$1" 2> /dev/null | od -An -tx1 | tr -d ' ')" = "7f454c46" ]
+}
 
-APPS="/usr/share/applications";
-for FILE in `ls "${APPS}"`; do
-	EXEC=`cat "${APPS}/${FILE}" | awk 'BEGIN {FS="[= ]";} $1=="Exec" {print $2;}'` 2> /dev/null;
-	ICON=`cat "${APPS}/${FILE}" | awk 'BEGIN {FS="=";} $1=="Icon" {print $2;}'` 2> /dev/null;
-	if [ -n "${ICON}" ]; then
-		EXECFILE=`find_app $EXEC`;
-		ICONFILE=`find_icon $ICON`;
-		if [ -n "${ICONFILE}" ]; then
-			cp $EXECFILE $EXECFILE.bak;
-			elficon -s $EXECFILE `uuidgen`;
-			elficon -a $EXECFILE "${ICON}" "${ICONFILE}";
+new_uuid()
+{
+	if command -v uuidgen > /dev/null 2>&1; then uuidgen; else cat /proc/sys/kernel/random/uuid; fi
+}
+
+old_ifs=$IFS; IFS=:
+for dir in $data_dirs; do
+	IFS=$old_ifs
+	for desktop in "$dir"/applications/*.desktop; do
+		[ -f "$desktop" ] || continue
+		icon=$(sed -n 's/^Icon=//p' "$desktop" | head -n 1)
+		exec_line=$(sed -n 's/^Exec=//p' "$desktop" | head -n 1)
+		[ -n "$icon" ] && [ -n "$exec_line" ] || continue
+		# the program is the first word, without field codes such as %U
+		program=${exec_line%% *}
+		binary=$(command -v -- "$program" 2> /dev/null) || continue
+		binary=$(readlink -f -- "$binary")
+		is_elf "$binary" || continue
+		iconfile=$(find_icon "$icon")
+		[ -n "$iconfile" ] || continue
+		if [ "$APPLY" -eq 0 ]; then
+			echo "would add $iconfile to $binary"
+			continue
 		fi
-	fi
+		[ -w "$binary" ] || { echo "skipping $binary (not writable)"; continue; }
+		if [ -e "$binary.bak" ]; then echo "skipping $binary ($binary.bak exists)"; continue; fi
+		cp -p -- "$binary" "$binary.bak" || continue
+		echo "adding $iconfile to $binary"
+		elficon -s "$binary" "$(new_uuid)" && elficon -a "$binary" "$icon" "$iconfile" || echo "failed for $binary (restore it from $binary.bak)"
+	done
+	IFS=:
 done
-
+IFS=$old_ifs

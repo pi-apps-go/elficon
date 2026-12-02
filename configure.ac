@@ -1,105 +1,61 @@
-AC_INIT(elfres.c)
-AM_INIT_AUTOMAKE(elfres,0.6.0)
+AC_PREREQ([2.69])
+AC_INIT([elfres],[0.7.0],[],[elfres])
 AC_CONFIG_SRCDIR([src/elfres.c])
+AC_CONFIG_AUX_DIR([build-aux])
+AC_CONFIG_MACRO_DIRS([m4])
+AC_CONFIG_HEADERS([config.h])
+AM_INIT_AUTOMAKE([foreign subdir-objects -Wall])
+AM_SILENT_RULES([yes])
 
-## Handle target architecture configuration
-# Important Note: This step must occur early in the config process
-UNAMEM=`uname -m`;
-if test "$UNAMEM" = "i386" ; then
-	ARCH="i386";
-elif test "$UNAMEM" = "i486" ; then
-	ARCH="i386";
-elif test "$UNAMEM" = "i586" ; then
-	ARCH="i386";
-elif test "$UNAMEM" = "i686" ; then
-	ARCH="i386";
-elif test "$UNAMEM" = "x86_64"; then
-	ARCH="amd64";
-elif test "$UNAMEM" = "aarch64"; then
-	ARCH="arm64";
-elif test "$UNAMEM" = "armv7l"; then
-	ARCH="arm";
-elif test "$UNAMEM" = "armv6l"; then
-	ARCH="arm";
-elif test "$UNAMEM" = "arm"; then
-	ARCH="arm";
-elif test "$UNAMEM" = "riscv64"; then
-	ARCH="riscv64";
-fi
-if test "$ARCH" = "i386" ; then
-	CFLAGS="$CFLAGS -m32";
-	# The LDFLAGS hack below may mess up on actual 32-bit computers,
-	# should examine at some point...
-	LDFLAGS="$LDFLAGS";
-	AC_MSG_NOTICE([Ready for 32-bit compilation.]);
-elif test "$ARCH" = "amd64" ; then
-	CFLAGS="$CFLAGS -m64";
-	LDFLAGS="$LDFLAGS -L/usr/lib";
-	AC_MSG_NOTICE([Ready for 64-bit compilation.]);
-elif test "$ARCH" = "arm64" ; then
-	# ARM 64-bit doesn't need special flags like x86
-	LDFLAGS="$LDFLAGS -L/usr/lib";
-	AC_MSG_NOTICE([Ready for ARM 64-bit compilation.]);
-elif test "$ARCH" = "arm" ; then
-	# ARM 32-bit doesn't need special flags like x86
-	LDFLAGS="$LDFLAGS";
-	AC_MSG_NOTICE([Ready for ARM 32-bit compilation.]);
-elif test "$ARCH" = "riscv64" ; then
-	# RISC-V 64-bit doesn't need special flags like x86
-	LDFLAGS="$LDFLAGS";
-	AC_MSG_NOTICE([Ready for RISC-V 64-bit compilation.]);
-else
-	AC_MSG_ERROR([Target architecture ${ARCH} is invalid!]);
-fi
-AC_SUBST(CFLAGS)
-AC_SUBST(LDFLAGS)
-AC_SUBST(ARCH)
-## END Handle target architecture configuration
-
+AC_USE_SYSTEM_EXTENSIONS
 AC_PROG_CC
-AC_PROG_CC_STDC
-AC_HEADER_STDC
 AC_PROG_INSTALL
+AC_PROG_LN_S
+PKG_PROG_PKG_CONFIG
+
+## Internationalization
 AM_GNU_GETTEXT([external])
+AM_GNU_GETTEXT_VERSION([0.19])
 
-# It is important to make possible both a static and a shared version of
-# elfres.  The shared version is for future-proofing, whereas the static
-# version should be used to make a more portable binary until libr is
-# more widely distributed (as in distributed at all).
-AC_ENABLE_SHARED
-
-AC_LIBTOOL_DLOPEN
-AC_PROG_LIBTOOL
-AC_SUBST(LIBTOOL_DEPS)
-
-# Make sure libr is installed
-pkg_modules="libr >= 0.4.0"
-PKG_CHECK_MODULES(LIBR, [$pkg_modules])
+## The libelfres library (it provides the libr API)
+PKG_CHECK_MODULES([LIBELFRES], [libelfres >= 0.7.0])
 
 ## Handle GUI configuration
-GUI_ENABLED="1"
-AC_ARG_ENABLE(gui, [  --disable-gui         disable the elfres GTK+ GUI ], [
-	if   test "$enableval" = "yes" ; then
-		GUI_ENABLED="1"
-		DEBEXTRA=""
-	else
-		GUI_ENABLED="0"
-		DEBEXTRA=""
-	fi
+AC_ARG_ENABLE([gui],
+	[AS_HELP_STRING([--disable-gui], [disable the elfres GTK+ 3 graphical interface])],
+	[enable_gui=$enableval], [enable_gui=yes])
+AS_IF([test "x$enable_gui" = "xyes"], [
+	PKG_CHECK_MODULES([GTK], [gtk+-3.0 >= 3.20])
+	PKG_CHECK_MODULES([LIBELFRES_GTK], [libelfres-gtk >= 0.7.0])
+	AC_DEFINE([GUI_ENABLED], [1], [Build the graphical interface])
+], [
+	AC_DEFINE([GUI_ENABLED], [0], [Build the graphical interface])
 ])
+AM_CONDITIONAL([GUI_ENABLED], [test "x$enable_gui" = "xyes"])
+AC_SUBST([enable_gui])
 
-if   test "$GUI_ENABLED" = "1" ; then
-	pkg_modules="gtk+-3.0 >= 3.0.0"
-	PKG_CHECK_MODULES(GTK, [$pkg_modules])
-	# Check for GtkBuilder support (part of GTK 3)
-	AC_DEFINE([USE_GTKBUILDER], [1], [Use GtkBuilder instead of libglade])
-fi
-AC_SUBST(GUI_ENABLED)
-AC_SUBST(DEBEXTRA)
-## END Handle GUI configuration
+## Embedding of the resources (user interface, icon, translations) into the elfres binary
+# The binary that was just built has to be run to do this, which is not possible
+# when cross compiling (the installed data files are used as fallback then).
+AC_ARG_ENABLE([embed],
+	[AS_HELP_STRING([--disable-embed], [do not embed the resources into the elfres binary])],
+	[enable_embed=$enableval], [enable_embed=yes])
+AS_IF([test "x$cross_compiling" = "xyes" -a "x$enable_embed" = "xyes"], [
+	AC_MSG_NOTICE([cross compiling: the resources are not embedded in the binary])
+	enable_embed=no
+])
+AM_CONDITIONAL([EMBED_RESOURCES], [test "x$enable_embed" = "xyes"])
 
-AC_OUTPUT( 
-	src/Makefile
-	po/Makefile.in
+## Desktop integration
+AC_PATH_PROG([GTK_UPDATE_ICON_CACHE], [gtk-update-icon-cache])
+AC_PATH_PROG([UPDATE_DESKTOP_DATABASE], [update-desktop-database])
+AC_PATH_PROG([DESKTOP_FILE_VALIDATE], [desktop-file-validate])
+
+AC_CONFIG_FILES([
 	Makefile
-)
+	po/Makefile.in
+	src/Makefile
+	man/Makefile
+	tests/Makefile
+])
+AC_OUTPUT
